@@ -27,3 +27,7 @@ class UsuarioCreate(BaseModel):
 vou deixar como comentário, pois pensando melhor, faz mais sentido criar um schema de resposta na hora da criação da conta, não do usuario.
     
     """
+
+class UsuarioLogin(BaseModel):
+    email: EmailStr
+    senha: str
