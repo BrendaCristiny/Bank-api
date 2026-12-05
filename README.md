@@ -33,6 +33,69 @@ API REST de um sistema bancário, desenvolvida com **FastAPI** e **SQLAlchemy**.
 
 Os campos aceitos em cada rota aparecem na documentação interativa, em `/docs`.
 
+## Exemplos
+
+### Cadastro: `POST /usuarios`
+
+```json
+{
+  "nome_completo": "Maria da Silva",
+  "email": "maria@exemplo.com",
+  "senha": "senha12345",
+  "cpf": "12345678909",
+  "genero": "Feminino",
+  "data_nascimento": "2000-01-15"
+}
+```
+
+Use um CPF de teste válido, de um gerador de CPF. Regras de cada campo:
+
+| Campo | Regra |
+|---|---|
+| `nome_completo` | 2 a 100 caracteres |
+| `email` | formato de e-mail válido |
+| `senha` | 8 a 100 caracteres |
+| `cpf` | CPF válido (a API confere os dígitos) |
+| `genero` | texto, obrigatório |
+| `data_nascimento` | formato `AAAA-MM-DD` |
+
+Resposta de sucesso (200):
+
+```json
+{
+  "mensagem": "Usuário criado com sucesso!",
+  "usuario_id": 1
+}
+```
+
+### Login: `POST /login`
+
+```json
+{
+  "email": "maria@exemplo.com",
+  "senha": "senha12345"
+}
+```
+
+Resposta de sucesso (200):
+
+```json
+{
+  "access_token": "<token JWT>",
+  "token_type": "bearer"
+}
+```
+
+### Códigos de erro
+
+| Código | Quando acontece |
+|---|---|
+| 400 | CPF inválido |
+| 401 | E-mail ou senha incorretos, ou token ausente ou inválido |
+| 409 | Dado já cadastrado (e-mail ou CPF) ou campo nulo |
+| 422 | Campo fora do formato esperado (por exemplo, senha curta) |
+| 500 | Erro inesperado no servidor |
+
 ## Como rodar
 
 1. Clone o repositório e entre na pasta:
