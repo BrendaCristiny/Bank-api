@@ -1,10 +1,11 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from database import SessionLocal
 from sqlalchemy.exc import IntegrityError
-from models import Usuario
+from models import Usuario, Conta
 from schemas import UsuarioCreate, UsuarioLogin
 from utils import limpar_cpf, validar_cpf, gerar_hash_senha, validar_senha
-from auth import criar_token
+from auth import criar_token, verificar_token
+from fastapi.security import OAuth2PasswordRequestForm
 
 router = APIRouter()
 
@@ -92,4 +93,16 @@ def login(usuario: UsuarioLogin):
 
 
     finally:
-        db.close()
+        db.close() 
+
+@router.get("/usuarios/me")
+def ver_meu_perfil(usuario_logado: Usuario = Depends(verificar_token)):
+    return {
+        "id": usuario_logado.id,
+        "nome_completo": usuario_logado.nome_completo,
+        "email": usuario_logado.email
+    }
+
+@router.post("/login-form")
+def login_form(dados: OAuth2PasswordRequestForm = Depends()):
+    return login(UsuarioLogin(email=dados.username, senha=dados.password))
